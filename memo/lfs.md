@@ -165,7 +165,6 @@ set -euo pipefail
 mkdir -pv "$LFS"/{dev,proc,sys,run}
 
 mountpoint -q "$LFS"/dev || mount -v --bind /dev "$LFS"/dev
-
 mountpoint -q "$LFS"/dev/pts || mount -vt devpts devpts -o gid=5,mode=0620 "$LFS"/dev/pts
 mountpoint -q "$LFS"/proc || mount -vt proc proc "$LFS"/proc
 mountpoint -q "$LFS"/sys || mount -vt sysfs sysfs "$LFS"/sys
@@ -214,6 +213,80 @@ chroot "$LFS" /usr/bin/env -i \
 - 使用 `mount --bind` 挂载 `$LFS/dev/pts` 从而保留 TTY 上下文.
 
 - 在 chroot 后使用 `script` 命令或 `tmux` 等终端复用器重新创建 TTY 上下文.
+
+修改后的版本 (加了 `$LFS/dev/pts` bindmount, 残留进程清理, 引用计数等):
+
+```bash
+#!/bin/bash
+
+set -euo pipefail
+
+[ "$EUID" -ne 0 ] && echo "Please run as root." && exit 1
+
+[ -z "$LFS" ] && exit 1
+
+# session refcount via flock:
+#   refcount lock: each session holds it shared while inside the chroot;
+#                  on exit, whoever can take it exclusive is the last one out.
+#   mutex lock:    serializes mounting and cleanup, so a session starting
+#                  while the last one is cleaning up waits for it to finish.
+exec {mutexfd}>/run/lfs-chroot.mutex
+exec {lockfd}>/run/lfs-chroot.lock
+flock -x "$mutexfd"
+flock -s "$lockfd"
+
+# mount virtual file systems
+
+mkdir -pv "$LFS"/{dev,proc,sys,run}
+
+mountpoint -q "$LFS"/dev || { mount -v --bind /dev "$LFS"/dev && mount --make-slave "$LFS"/dev; }
+mountpoint -q "$LFS"/dev/pts || { mount -v --bind /dev/pts "$LFS"/dev/pts && mount --make-slave "$LFS"/dev/pts; }
+mountpoint -q "$LFS"/proc || mount -vt proc proc "$LFS"/proc
+mountpoint -q "$LFS"/sys || mount -vt sysfs sysfs "$LFS"/sys
+mountpoint -q "$LFS"/run || mount -vt tmpfs tmpfs "$LFS"/run
+
+if [ -h "$LFS"/dev/shm ]; then
+    install -v -d -m 1777 "${LFS}$(realpath /dev/shm)"
+else
+    mountpoint -q "$LFS"/dev/shm || mount -vt tmpfs -o nosuid,nodev tmpfs "$LFS"/dev/shm
+fi
+
+flock -u "$mutexfd"
+
+# cleanup (defer)
+
+cleanup() {
+    flock -x "$mutexfd"
+    # drop our own shared lock first (not an upgrade), then check for others
+    flock -u "$lockfd"
+    if ! flock -xn "$lockfd"; then
+        echo "Other lfs-chroot sessions still active, skipping cleanup."
+        return
+    fi
+    echo "Cleaning up..."
+    # kill long-living processes (e.g. ssh-agent)
+    for p in /proc/[0-9]*; do
+        [ "$(readlink "$p"/root 2>/dev/null)" = "$LFS" ] || continue
+        echo "killing ${p#/proc/}: $(tr '\0' ' ' <"$p"/cmdline 2>/dev/null)"
+        kill "${p#/proc/}" 2>/dev/null || true
+    done
+    sleep 1
+    mountpoint -q "$LFS"/dev/shm && umount "$LFS"/dev/shm || true
+    umount "$LFS"/dev/pts || true
+    umount "$LFS"/{sys,proc,run,dev} || true
+}
+trap cleanup EXIT
+
+# chroot
+
+chroot "$LFS" /usr/bin/env -i \
+    HOME=/root \
+    TERM="$TERM" \
+    PATH=/usr/local/bin:/usr/bin:/usr/sbin \
+    MAKEFLAGS="-j$(nproc)" \
+    TESTSUITEFLAGS="-j$(nproc)" \
+    /bin/bash --login {lockfd}>&- {mutexfd}>&-   # don't leak lock fds into the chroot
+```
 
 ### 8.66. GRUB
 
