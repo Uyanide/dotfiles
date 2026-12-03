@@ -56,7 +56,18 @@ fi
 # $uy_ssh_keys should be set in a device-specific file or left empty for defaults
 if [[ ${UY_ENABLE_GPG_AGENT_SSH:-0} == 1 ]] &&
 	[ -x "$HOME/.local/scripts/gpg-init" ] && type gpgconf &>/dev/null; then
-	: # GPG agent handles SSH — nothing to do
+	  # Ensure gpg-agent is aware of the current tty (for passphrase prompts)
+    # This line is for git/scp/etc.
+    gpg-connect-agent updatestartuptty /bye > /dev/null 2>&1
+
+    ssh() {
+        # Ensure the current tty is always the "current" tty
+        if [[ -t 0 ]]; then
+            GPG_TTY=$TTY gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
+        fi
+        command ssh "$@"
+    }
+
 elif [[ ${UY_USING_SSH_AGENT:-0} == 1 ]]; then
 	function sshs() {
 		if ! ssh-add -l &>/dev/null; then
@@ -66,7 +77,7 @@ elif [[ ${UY_USING_SSH_AGENT:-0} == 1 ]]; then
 				ssh-add
 			fi
 		fi
-		ssh "$@"
+		command ssh "$@"
 	}
 fi
 

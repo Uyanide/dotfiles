@@ -16,4 +16,5 @@ if [ -z "$SSH_AUTH_SOCK" ] || [ "$SSH_AUTH_SOCK" != "$GPG_SSH_SOCKET" ]; then
 fi
 
 # Ensure gpg-agent is aware of the current tty (for passphrase prompts)
-gpg-connect-agent updatestartuptty /bye > /dev/null 2>&1
+# gpg-connect-agent updatestartuptty /bye > /dev/null 2>&1
+# EDIT: do this in .zshrc instead

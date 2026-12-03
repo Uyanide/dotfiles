@@ -20,11 +20,6 @@ if (( $+commands[helix] )) && ! (( $+commands[hx] )); then
     alias hx=helix
 fi
 
-# GPG
-
-if (( $+commands[gpg] )); then
-    export GPG_TTY=$TTY
-fi
 
 # Catppuccin Mocha — autosuggestions color
 
