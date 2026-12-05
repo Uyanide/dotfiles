@@ -30,6 +30,7 @@ hl.bind(mod .. " + I", hl.dsp.exec_cmd(ipc .. "caffeine-toggle"), { description 
 hl.bind(mod .. " + SHIFT + N", hl.dsp.exec_cmd(ipc .. "nightlight-toggle"), { description = "Night light" })
 hl.bind(mod .. " + ALT + R", hl.dsp.exec_cmd(ipc .. "plugin noctalia/screen_recorder:service all toggle"), { description = "Toggle recording" })
 hl.bind(mod .. " + ALT + G", hl.dsp.exec_cmd(ipc .. "plugin noctalia/screen_recorder:service all replay-save"), { description = "Save replay" })
+hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd(ipc .. "color-pick"), { description = "Color picker" })
 
 -- Launcher
 
@@ -42,7 +43,6 @@ hl.bind(mod .. " + period", hl.dsp.exec_cmd(ipc .. "panel-toggle launcher /emo")
 hl.bind("Print", hl.dsp.exec_cmd("screenshot-script full"), { description = "Screenshot: screen" })
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("screenshot-script area"), { description = "Screenshot: region" })
 hl.bind(mod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("screenshot-script window"), { description = "Screenshot: window" })
-hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"), { description = "Pick colour" })
 
 -- Utilities
 

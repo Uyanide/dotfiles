@@ -16,32 +16,23 @@
             "type": "kernel"
         },
         {
-            "key": "└ os age",
+            "key": "├ os age",
             "type": "command",
             "text": "echo $(($(($(date +%s) - $(stat -c %W /))) / 86400)) days"
         },
         {
-            "type": "separator"
-        },
-        {
-            "key": " host",
+            "key": "└ host",
             "type": "host"
         },
         {
-            "key": "├ gpu",
-            "type": "gpu",
-            "format": "{vendor} {name}"
-        },
-        {
-            "key": "└ cpu",
-            "type": "cpu",
-            "format": "{name}"
-        },
-        {
             "type": "separator"
         },
         {
-            "key": " shell",
+            "key": " terminal",
+            "type": "terminal"
+        },
+        {
+            "key": "├󰞷 shell",
             "type": "shell"
         },
         {

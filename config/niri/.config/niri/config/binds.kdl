@@ -35,6 +35,7 @@ binds {
     Mod+Alt+R           repeat=false    { spawn "noctalia" "msg" "plugin" "noctalia/screen_recorder:service" "all" "toggle"; }
     Mod+Alt+G           repeat=false    { spawn "noctalia" "msg" "plugin" "noctalia/screen_recorder:service" "all" "replay-save"; }
     Mod+Shift+N         repeat=false    { spawn "noctalia" "msg" "nightlight-toggle"; }
+    Mod+Shift+C         repeat=false    { spawn "noctalia" "msg" "color-pick"; }
 
     // Launcher
     Alt+Space           repeat=false    { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
@@ -42,11 +43,10 @@ binds {
     Mod+Period          repeat=false    { spawn "noctalia" "msg" "panel-toggle" "launcher" "/emo"; }
 
     // Actions
-    Print               repeat=false    { screenshot-screen show-pointer=false; }
-    Mod+Shift+S         repeat=false    { screenshot show-pointer=false; }
-    Mod+Ctrl+Shift+S    repeat=false    { screenshot-window show-pointer=false; }
+    Print               repeat=false    { spawn "niri-gradia" "screenshot-screen"; }
+    Mod+Shift+S         repeat=false    { spawn "niri-gradia" "screenshot"; }
+    Mod+Ctrl+Shift+S    repeat=false    { spawn "niri-gradia" "screenshot-window"; }
     Mod+Ctrl+S          repeat=false    { spawn "noctalia" "msg" "screenshot-annotate"; }
-    Mod+Shift+C         repeat=false    { spawn "hyprpicker" "-a"; }
 
     // Media
     XF86AudioRaiseVolume    allow-when-locked=true  { spawn "noctalia" "msg" "volume-up"; }

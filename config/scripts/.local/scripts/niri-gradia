@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -eu
+
+kind=${1:-screenshot}
+path="$HOME/Pictures/Screenshots/niri_screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
+
+coproc EV { exec timeout 600 niri msg --json event-stream; }
+read -r _ <&"${EV[0]}"
+niri msg action "$kind" --show-pointer false --path "$path"
+
+while read -r line <&"${EV[0]}"; do
+  [[ $(jq -r '.ScreenshotCaptured.path // empty' <<<"$line") == "$path" ]] || continue
+  kill "$EV_PID" 2>/dev/null || true
+  action=$(notify-send -a niri-gradia -i "$path" -t 10000 \
+    -A default=Edit -A edit="Edit in Gradia" \
+    "Screenshot captured" "${path##*/}") || exit 0
+  [[ -n $action ]] && exec gradia "$path"
+  exit 0
+done

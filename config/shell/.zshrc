@@ -5,3 +5,5 @@ for _f in "${XDG_CONFIG_HOME:-$HOME/.config}"/zsh/conf.d/*.zsh(N); do
 done
 
 unset _f
+
+[[ -n $CLAUDECODE ]] && unalias -m '*'

@@ -21,3 +21,12 @@ output "DP-1" {
     backdrop-color "#1e1e2e"
     // transform "90"
 }
+
+output "DP-2" {
+    focus-at-startup
+    mode "2560x1440@179.845"
+    scale 1
+    background-color "#1e1e2e"
+    backdrop-color "#1e1e2e"
+    // transform "90"
+}

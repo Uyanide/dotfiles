@@ -105,3 +105,5 @@ if type fzf &>/dev/null; then
       export FZF_DEFAULT_OPTS="--bind \"ctrl-y:execute-silent(echo -n {+} | wl-copy)+abort\""
   fi
 fi
+
+[[ -n $CLAUDECODE ]] && unalias -a
